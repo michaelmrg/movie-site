@@ -4,18 +4,44 @@ import MovieList from "./components/MovieList.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import AddMovieForm from "./components/AddMovieForm.jsx";
 import { movies } from "./data/movies.js";
-import { useState } from "react"; // BUG-1: IMPORT USESTATE
+import { useState } from "react";
 
 function App() {
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState("all");
+  const [sortBy, setSortBy] = useState("rating");
 
-  const topRated = movies.filter(movie => movie.rating >= 8.7); // BUG2: FUNCTION FIND CHANGED TO FILTER
-  const shownMovies = onlyAvailable
-    ? movies.filter(movie => movie.available)
-    : movies;
+  const topRated = movies.filter(movie => movie.rating >= 8.7);
+
+  const text = query.trim().toLowerCase();
+
+  let shownMovies = movies;
+  if (onlyAvailable) {
+    shownMovies = shownMovies.filter(movie => movie.available);
+  }
+  if (genre !== "all") {
+    shownMovies = shownMovies.filter(movie => movie.genre === genre);
+  }
+  if (text !== "") {
+    shownMovies = shownMovies.filter(movie =>
+      movie.title.toLowerCase().includes(text)
+    );
+  }
+  shownMovies = [...shownMovies].sort(compareMovies);
+
+  function compareMovies(a, b) {
+    if (sortBy === "year") {
+      return b.year - a.year;
+    }
+    if (sortBy === "title") {
+      return a.title.localeCompare(b.title);
+    }
+    return b.rating - a.rating;
+  }
 
   function toggleAvailable() {
-    setOnlyAvailable(!onlyAvailable);
+    setOnlyAvailable(prev => !prev);
   }
 
   return (
@@ -30,10 +56,17 @@ function App() {
         <MovieList title="הכי מדורגים" movies={topRated} />
 
         <div className="toolbar">
-          <SearchBar />
+          <SearchBar
+            query={query}
+            onQueryChange={setQuery}
+            genre={genre}
+            onGenreChange={setGenre}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+          />
           <button
             className={onlyAvailable ? "btn btn--active" : "btn"}
-            onClick={toggleAvailable} // BUG6: FIX NAME FUNCTION "onclick"
+            onClick={toggleAvailable}
           >
             רק זמינים לצפייה
           </button>
