@@ -4,11 +4,12 @@ import MovieList from "./components/MovieList.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import AddMovieForm from "./components/AddMovieForm.jsx";
 import { movies } from "./data/movies.js";
+import { useState } from "react"; // BUG-1: IMPORT USESTATE
 
 function App() {
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
-  const topRated = movies.find(movie => movie.rating >= 8.7);
+  const topRated = movies.filter(movie => movie.rating >= 8.7); // BUG2: FUNCTION FIND CHANGED TO FILTER
   const shownMovies = onlyAvailable
     ? movies.filter(movie => movie.available)
     : movies;
@@ -32,7 +33,7 @@ function App() {
           <SearchBar />
           <button
             className={onlyAvailable ? "btn btn--active" : "btn"}
-            onclick={toggleAvailable}
+            onClick={toggleAvailable} // BUG6: FIX NAME FUNCTION "onclick"
           >
             רק זמינים לצפייה
           </button>
