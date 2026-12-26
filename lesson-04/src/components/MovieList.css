@@ -16,6 +16,8 @@
   margin-top: 48px;
 }
 
+
+/* הודעה כשאין סרטים */
 .movie-list__empty {
   padding: 32px;
   text-align: center;
