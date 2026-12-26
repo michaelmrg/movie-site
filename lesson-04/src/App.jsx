@@ -1,23 +1,32 @@
+import { useState } from "react";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import MovieList from "./components/MovieList.jsx";
 import { movies } from "./components/data/movies.js";
-import { useState } from "react";
 
 function App() {
-   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [selectedGenre, setSelectedGenre] = useState("all");
 
   const topRated = movies.filter(movie => movie.rating >= 8.7);
-  const genreAnimation = movies.filter(movie => movie.genre === "Animation");
-  const length100 = movies.filter(movie => movie.duration <= 100)
-  const shownMovies = onlyAvailable
-    ? movies.filter(movie => movie.available)
-    : movies;
+
+  const genres = movies
+    .map(movie => movie.genre)
+    .filter((genre, index, all) => all.indexOf(genre) === index);
+
+  let shownMovies = movies;
+  if (onlyAvailable) {
+    shownMovies = shownMovies.filter(movie => movie.available);
+  }
+  if (selectedGenre !== "all") {
+    shownMovies = shownMovies.filter(movie => movie.genre === selectedGenre);
+  }
 
   function toggleAvailable() {
     setOnlyAvailable(!onlyAvailable);
   }
-    return (
+
+  return (
     <>
       <Header />
       <main className="page container">
@@ -25,7 +34,9 @@ function App() {
           <h1>הקטלוג</h1>
           <p>סרטים שכדאי לראות — הישנים הטובים והחדשים.</p>
         </section>
-        <MovieList title={`הכי מדורגים (${topRated.length})`} movies={topRated} />
+
+        <MovieList title="הכי מדורגים" movies={topRated} />
+
         <div className="toolbar">
           <button
             className={onlyAvailable ? "btn btn--active" : "btn"}
@@ -33,10 +44,30 @@ function App() {
           >
             רק זמינים לצפייה
           </button>
+
+          <span className="toolbar__divider"></span>
+
+          <button
+            className={selectedGenre === "all" ? "btn btn--active" : "btn"}
+            onClick={() => setSelectedGenre("all")}
+          >
+            הכל
+          </button>
+          {genres.map(genre => (
+            <button
+              key={genre}
+              className={selectedGenre === genre ? "btn btn--active" : "btn"}
+              onClick={() => setSelectedGenre(genre)}
+            >
+              {genre}
+            </button>
+          ))}
         </div>
-        <MovieList title={`כל הסרטים (${movies.length})`} movies={shownMovies} />
-        <MovieList title={`אנימציה (${genreAnimation.length})`} movies={genreAnimation} />
-      <MovieList title={`קצרים — עד 100 דקות (${length100.length})`} movies={length100} />
+
+        <MovieList
+          title={`כל הסרטים (${shownMovies.length})`}
+          movies={shownMovies}
+        />
       </main>
       <Footer />
     </>
